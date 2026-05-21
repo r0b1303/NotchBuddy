@@ -1,10 +1,11 @@
 import AppKit
-import Combine
 import SwiftUI
 
 /// Owns the `NSStatusItem` in the top-right menu bar and its settings popover.
-/// The icon adapts to the current aggregated status so the user can see it
-/// even if the notch is occluded by a fullscreen app or an external monitor.
+/// The icon stays neutral (default menu-bar tint — white in dark mode, black
+/// in light mode) regardless of state. Status differentiation lives in the
+/// notch pill; the menu-bar icon is just an always-available entry point to
+/// the settings popover.
 @MainActor
 final class MenuBarController {
     private let statusItem: NSStatusItem
@@ -15,8 +16,6 @@ final class MenuBarController {
     private let soundPlayer: SoundPlayer
     private let terminalFocuser: TerminalFocuser
     private let testSequenceRunner: TestSequenceRunner
-
-    private var cancellables: Set<AnyCancellable> = []
 
     init(
         settingsStore: SettingsStore,
@@ -46,41 +45,14 @@ final class MenuBarController {
         popover.contentViewController = NSHostingController(rootView: settingsView)
 
         configureButton()
-        observeAggregated()
     }
 
     private func configureButton() {
         guard let button = statusItem.button else { return }
         button.target = self
         button.action = #selector(togglePopover)
-        applyIcon(for: sessionStore.aggregated)
-    }
-
-    private func observeAggregated() {
-        sessionStore.$aggregated
-            .receive(on: RunLoop.main)
-            .sink { [weak self] aggregated in
-                self?.applyIcon(for: aggregated)
-            }
-            .store(in: &cancellables)
-    }
-
-    private func applyIcon(for aggregated: AggregatedStatus) {
-        guard let button = statusItem.button else { return }
-
-        let tint: NSColor?
-        switch aggregated.primary {
-        case .needsAttention: tint = .systemOrange
-        case .done:           tint = .systemGreen
-        case .working:        tint = nil   // default menu-bar color
-        case .idle:           tint = nil
-        }
-
-        if let img = NotchBuddyMascot.makeMenuBarImage(side: 18) {
-            img.isTemplate = true
-            button.image = img
-            button.contentTintColor = tint
-        }
+        button.image = NotchBuddyMascot.makeMenuBarImage(side: 18)
+        button.contentTintColor = nil
     }
 
     @objc private func togglePopover() {

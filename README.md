@@ -22,7 +22,7 @@ Pulsing orange starburst, the buddy turns orange too, and a small arrow hints "g
 
 ![Done state](docs/screenshots/done.png)
 
-Green starburst, orange buddy. Stays visible for a few seconds (configurable), then the pill fades and the session is forgotten 5 min later. Triggered by `Stop`.
+Green starburst, orange buddy, and a small green check on the right. Stays visible for a few seconds (configurable), then the pill fades and the session is forgotten 5 min later. Triggered by `Stop`.
 
 When more than one Claude Code session is active, the pill aggregates them: *"Braucht dich (1/3)"*, *"arbeitet (2)"*, etc. — needs-attention always wins over working.
 

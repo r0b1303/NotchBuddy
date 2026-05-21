@@ -46,15 +46,39 @@ struct NotchBuddyMascot: View {
 
 extension NotchBuddyMascot {
     /// Render the mascot as an `NSImage` suitable for use as a menubar icon.
-    /// The returned image has its alpha set by the pattern; combine with
-    /// `nsImage.isTemplate = true` and `button.contentTintColor = …` to recolor
-    /// per state.
-    @MainActor
-    static func makeMenuBarImage(side: CGFloat = 18) -> NSImage? {
-        let view = NotchBuddyMascot(color: .black)
-            .frame(width: side, height: side)
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = NSScreen.main?.backingScaleFactor ?? 2.0
-        return renderer.nsImage
+    /// Uses `NSImage`'s deferred drawingHandler so that AppKit treats it as a
+    /// proper template image — `button.contentTintColor` then recolors it
+    /// per state. `ImageRenderer.nsImage` produced a baked bitmap that didn't
+    /// honor the tint.
+    static func makeMenuBarImage(side: CGFloat = 18) -> NSImage {
+        let img = NSImage(
+            size: NSSize(width: side, height: side),
+            flipped: false
+        ) { rect in
+            let cols = pattern[0].count
+            let rows = pattern.count
+            let pixel = floor(min(rect.width / CGFloat(cols), rect.height / CGFloat(rows)))
+            guard pixel > 0 else { return true }
+            let offsetX = (rect.width - pixel * CGFloat(cols)) / 2
+            let offsetY = (rect.height - pixel * CGFloat(rows)) / 2
+
+            NSColor.black.setFill()
+            for (r, row) in pattern.enumerated() {
+                for (c, cell) in row.enumerated() where cell == 1 {
+                    // AppKit's y-origin is at the bottom; flip the row index.
+                    let cellY = rect.height - offsetY - CGFloat(r + 1) * pixel
+                    let cellRect = NSRect(
+                        x: offsetX + CGFloat(c) * pixel,
+                        y: cellY,
+                        width: pixel,
+                        height: pixel
+                    )
+                    cellRect.fill()
+                }
+            }
+            return true
+        }
+        img.isTemplate = true
+        return img
     }
 }
