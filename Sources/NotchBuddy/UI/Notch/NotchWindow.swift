@@ -88,8 +88,8 @@ final class NotchWindow {
             // logo + mascot + optional " (k/N)" + arrow
             extraWidth = 125 + (aggregated.totalActive > 1 ? 38 : 0)
         case .done:
-            // logo + mascot + optional " (N)"
-            extraWidth = 105 + (aggregated.doneCount > 1 ? 26 : 0)
+            // logo + mascot + check + optional " (N)"
+            extraWidth = 125 + (aggregated.doneCount > 1 ? 26 : 0)
         }
         let width = nw + extraWidth
         return NSRect(

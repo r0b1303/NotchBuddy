@@ -100,6 +100,9 @@ struct NotchRootView: View {
                 if agg.doneCount > 1 {
                     counter("(\(agg.doneCount))")
                 }
+                Image(systemName: "checkmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.green)
             }
             .lineLimit(1)
         case .idle:
