@@ -1,16 +1,38 @@
 # NotchBuddy
 
-A native macOS status indicator for [Claude Code](https://claude.com/claude-code) that turns the MacBook notch into a Dynamic-Island-style pill. Shows when Claude is working, needs your attention, or has finished — across multiple terminal sessions.
+A native macOS status indicator for [Claude Code](https://claude.com/claude-code) that turns the MacBook notch into a Dynamic-Island-style pill — and lives in the menu bar too. Shows when Claude is working, needs you, or has finished, across as many parallel terminal sessions as you like.
 
-Includes a menubar app with a quick-access settings popover for sound, behavior, and per-state visibility.
+## States at a glance
+
+Each state has a distinct animation and (optionally) a sound, so you can keep coding without checking the terminal.
+
+### Working
+
+![Working state](docs/screenshots/working.png)
+
+A white starburst rotates softly on the left while a friendly pixel buddy sits on the right. Triggered by `UserPromptSubmit` / `PostToolUse`.
+
+### Needs you
+
+![Needs attention state](docs/screenshots/needs-attention.png)
+
+Pulsing orange starburst, the buddy turns orange too, and a small arrow hints "go back to the terminal". A short Pop sound plays once on the transition (configurable). Triggered by Claude Code's `Notification` hook — typically a permission prompt.
+
+### Done
+
+![Done state](docs/screenshots/done.png)
+
+Green starburst, orange buddy. Stays visible for a few seconds (configurable), then the pill fades and the session is forgotten 5 min later. Triggered by `Stop`.
+
+When more than one Claude Code session is active, the pill aggregates them: *"Braucht dich (1/3)"*, *"arbeitet (2)"*, etc. — needs-attention always wins over working.
 
 ## Features
 
-- **Notch pill** — flat top flush with the screen edge, rounded bottom; brand mascot on the left, animated indicator on the right.
-- **Multi-session aware** — tracks every Claude Code session, aggregates state across all of them (e.g. *"Braucht dich (1/3)"*).
-- **Menubar app** — adaptive icon (orange on needs-attention, green on done) and a settings popover with sound, fade duration, state toggles, live session list, and a built-in test cycle.
+- **Notch pill** — flat top flush with the screen edge, rounded bottom; brand asterisk on the left, pixel buddy on the right.
+- **Multi-session aware** — every session is tracked independently and aggregated into a single pill.
+- **Menubar app** — adaptive icon (orange on needs-attention, green on done) plus a settings popover with sound, fade duration, per-state visibility toggles, a live session list, and a built-in test-cycle button.
 - **Live config** — `~/.config/notchbuddy/config.json` is watched, external edits apply instantly.
-- **Targeted focus** — clicking the pill (or a session in the popover) brings the specific terminal tab to the front via AppleScript `tty` matching (Terminal.app and iTerm2; fallback for others).
+- **Targeted focus** — clicking the pill (or a session in the popover) brings the specific terminal tab to the front via AppleScript `tty` matching (Terminal.app and iTerm2; app-level activation as fallback for others).
 - **Pinned to the MacBook display** — never appears on external monitors; handles dock/undock automatically.
 
 ## How it works
@@ -25,7 +47,7 @@ Claude Code  ──[hook]──>  notify.sh  ──[POST /event]──>  NotchBu
                                                        NSPanel pill + menubar
 ```
 
-NotchBuddy is a SwiftUI/AppKit menubar app that runs as a `launchd` LaunchAgent at login. A local HTTP server on `127.0.0.1:7842` receives hook events from Claude Code via `hooks/notify.sh`, which is wired into `~/.claude/settings.json` as `UserPromptSubmit`, `PostToolUse`, `Notification`, and `Stop` hooks. The script reads Claude Code's hook stdin JSON (for `session_id`, `cwd`) and the shell env (for `TERM_PROGRAM`, `TERM_SESSION_ID`, `tty`) and forwards everything as JSON.
+NotchBuddy is a SwiftUI/AppKit menubar app that runs as a `launchd` LaunchAgent at login. A local HTTP server on `127.0.0.1:7842` receives hook events from Claude Code via `hooks/notify.sh`, which is wired into `~/.claude/settings.json` as `UserPromptSubmit`, `PostToolUse`, `Notification`, and `Stop` hooks. The script reads Claude Code's hook-stdin JSON (`session_id`, `cwd`) and the shell env (`TERM_PROGRAM`, `TERM_SESSION_ID`, `tty`) and forwards everything as JSON.
 
 Source layout:
 
