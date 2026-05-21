@@ -1,0 +1,22 @@
+# Swift / SwiftPM
+.build/
+.swiftpm/
+Packages/
+Package.resolved
+*.xcodeproj/
+DerivedData/
+
+# macOS
+.DS_Store
+*.bak.*
+*.swp
+
+# Editor
+.vscode/
+.idea/
+
+# Optional local assets — not redistributed, see README
+Sources/NotchBuddy/Resources/
+
+# Local screenshots
+Screenshot*.png
